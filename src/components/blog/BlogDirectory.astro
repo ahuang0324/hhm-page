@@ -1,0 +1,67 @@
+---
+import type { BlogNavFolderNode, BlogPostPreview } from '../../utils/blog';
+import BlogSidebar from './BlogSidebar.astro';
+import PostCard from './PostCard.astro';
+
+interface Props {
+	eyebrow: string;
+	title: string;
+	description: string;
+	posts: BlogPostPreview[];
+	folders: BlogNavFolderNode[];
+	currentFolder?: string;
+	totalPosts: number;
+}
+
+const {
+	eyebrow,
+	title,
+	description,
+	posts,
+	folders,
+	currentFolder = '',
+	totalPosts,
+} = Astro.props;
+---
+
+<div class="mx-auto max-w-5xl px-6 py-12 sm:py-14">
+	<header class="mb-8 max-w-2xl">
+		<p class="text-[11px] font-semibold uppercase tracking-[0.28em] text-gray-400">{eyebrow}</p>
+		<h1 class="mt-3 text-4xl font-semibold tracking-tight text-gray-900 sm:text-5xl">
+			{title}
+		</h1>
+		<p class="mt-4 text-base leading-8 text-gray-500 sm:text-lg">
+			{description}
+		</p>
+	</header>
+
+	<div class="grid gap-8 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-8">
+		<BlogSidebar folders={folders} currentFolder={currentFolder} totalPosts={totalPosts} />
+
+		<section>
+			<div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+				<p class="text-sm text-gray-400">
+					{posts.length} 篇文章，按发布时间排序
+				</p>
+				{currentFolder !== '' && (
+					<a href="/blog" class="text-sm text-gray-500 transition-colors hover:text-gray-900">
+						返回 Home
+					</a>
+				)}
+			</div>
+
+			{posts.length > 0 ? (
+				<div class="space-y-5">
+					{posts.map(post => <PostCard post={post} />)}
+				</div>
+			) : (
+				<div class="rounded-[28px] border border-dashed border-gray-200 bg-white px-6 py-12 text-center">
+					<p class="text-lg font-medium text-gray-900">这个专题下还没有文章</p>
+					<p class="mt-2 text-sm leading-7 text-gray-500">
+						可以先回到 Home 看最新推荐，或者继续往其他分类逛一逛。
+					</p>
+				</div>
+			)}
+		</section>
+	</div>
+</div>

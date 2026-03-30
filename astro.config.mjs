@@ -5,8 +5,12 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 
+const site =
+	process.env.SITE_URL ??
+	(process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'https://example.com');
+
 export default defineConfig({
-	site: 'https://example.com',
+	site,
 	output: 'static',
 	integrations: [mdx(), sitemap()],
 	vite: {

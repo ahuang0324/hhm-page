@@ -1,0 +1,50 @@
+---
+import type { BlogNavFolderNode } from '../../utils/blog';
+import BlogFolderNavItem from './BlogFolderNavItem.astro';
+
+interface Props {
+	folders: BlogNavFolderNode[];
+	currentFolder?: string;
+	currentSlug?: string;
+	totalPosts: number;
+}
+
+const { folders, currentFolder = '', currentSlug = '', totalPosts } = Astro.props;
+const isHome = currentFolder === '';
+---
+
+<aside class="self-start lg:sticky lg:top-24">
+	<div class="rounded-[28px] border border-gray-200/80 bg-[#f7f7f5] p-5">
+		<p class="text-[11px] font-semibold uppercase tracking-[0.24em] text-gray-400">Explore</p>
+		<h2 class="mt-2 text-lg font-semibold text-gray-900">博客导航</h2>
+		<p class="mt-2 text-sm leading-6 text-gray-500">
+			按专题浏览文章，或者先从 Home 里的最新推荐开始。
+		</p>
+
+		<nav aria-label="博客专题" class="mt-6">
+			<a
+				href="/blog"
+				class={`flex items-center justify-between rounded-2xl px-3 py-2 text-sm transition-colors ${
+					isHome
+						? 'bg-gray-900 text-white shadow-sm'
+						: 'bg-white text-gray-700 hover:text-gray-900'
+				}`}
+			>
+				<span class="font-medium">Home</span>
+				<span class={`rounded-full px-2 py-0.5 text-[11px] ${isHome ? 'bg-white/15 text-white' : 'bg-gray-100 text-gray-400'}`}>
+					{totalPosts}
+				</span>
+			</a>
+
+			<ul class="mt-4 space-y-2">
+				{folders.map(node => (
+					<BlogFolderNavItem
+						node={node}
+						currentFolder={currentFolder}
+						currentSlug={currentSlug}
+					/>
+				))}
+			</ul>
+		</nav>
+	</div>
+</aside>

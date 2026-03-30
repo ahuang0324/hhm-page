@@ -83,6 +83,24 @@ pre.astro-code {
   font-style: normal;
 }
 
+.prose img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  max-height: 32rem;
+  object-fit: contain;
+  margin: 1.75rem auto;
+  border: 1px solid #e5e7eb;
+  border-radius: 1rem;
+  background-color: #f8fafc;
+}
+
+.prose p:has(img) {
+  margin-top: 1.75rem;
+  margin-bottom: 1.75rem;
+}
+
 .prose h1,
 .prose h2,
 .prose h3,

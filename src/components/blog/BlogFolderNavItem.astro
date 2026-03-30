@@ -1,0 +1,111 @@
+---
+import type { BlogNavFolderNode, BlogNavNode } from '../../utils/blog';
+
+interface Props {
+	node: BlogNavNode;
+	currentFolder?: string;
+	currentSlug?: string;
+	depth?: number;
+}
+
+const { node, currentFolder = '', currentSlug = '', depth = 0 } = Astro.props;
+
+const isFolder = node.type === 'folder';
+const isActive = isFolder ? currentFolder === node.path : currentSlug === node.slug;
+const isExpanded = isFolder
+	? currentFolder === node.path ||
+		currentFolder.startsWith(`${node.path}/`) ||
+		currentSlug.startsWith(`${node.path}/`)
+	: false;
+---
+
+<li>
+	{isFolder && node.children.length > 0 ? (
+		<details open={isExpanded || depth === 0} class="group">
+			<summary class="flex list-none items-center gap-2">
+				<span class="flex h-9 w-8 shrink-0 items-center justify-center gap-1 text-gray-300 transition-colors group-hover:text-gray-500">
+					<svg
+						class="h-3 w-3 transition-transform group-open:rotate-90"
+						viewBox="0 0 16 16"
+						fill="currentColor"
+						aria-hidden="true"
+					>
+						<path d="M6 3l5 5-5 5V3z" />
+					</svg>
+					<svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+						<path d="M1.75 3A1.75 1.75 0 0 0 0 4.75v6.5C0 12.216.784 13 1.75 13h12.5c.966 0 1.75-.784 1.75-1.75v-5A1.75 1.75 0 0 0 14.25 4.5H8.934a1 1 0 0 1-.707-.293l-.648-.647A1.75 1.75 0 0 0 6.34 3H1.75z" />
+					</svg>
+				</span>
+				<a
+					href={node.href}
+					onclick="event.stopPropagation()"
+					class={`flex min-w-0 flex-1 items-center justify-between gap-3 rounded-2xl px-3 py-2 text-sm transition-colors ${
+						isActive
+							? 'bg-gray-900 text-white shadow-sm'
+							: 'text-gray-600 hover:bg-white hover:text-gray-900'
+					}`}
+				>
+					<span class="truncate font-medium">{node.name}</span>
+					<span
+						class={`shrink-0 rounded-full px-2 py-0.5 text-[11px] ${
+							isActive ? 'bg-white/15 text-white' : 'bg-gray-100 text-gray-400'
+						}`}
+					>
+						{node.postCount}
+					</span>
+				</a>
+			</summary>
+
+			<ul class="ml-4 mt-2 space-y-1.5 border-l border-gray-200/80 pl-4">
+				{node.children.map(child => (
+					<Astro.self
+						node={child}
+						currentFolder={currentFolder}
+						currentSlug={currentSlug}
+						depth={depth + 1}
+					/>
+				))}
+			</ul>
+		</details>
+	) : (
+		<div class="flex items-center gap-2">
+			{isFolder ? (
+				<span class="flex h-9 w-8 shrink-0 items-center justify-center text-gray-300">
+					<svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+						<path d="M1.75 3A1.75 1.75 0 0 0 0 4.75v6.5C0 12.216.784 13 1.75 13h12.5c.966 0 1.75-.784 1.75-1.75v-5A1.75 1.75 0 0 0 14.25 4.5H8.934a1 1 0 0 1-.707-.293l-.648-.647A1.75 1.75 0 0 0 6.34 3H1.75z" />
+					</svg>
+				</span>
+			) : (
+				<span class="flex h-9 w-8 shrink-0 items-center justify-center">
+					<svg
+						class={`h-4 w-4 ${isActive ? 'text-gray-700' : 'text-gray-300'}`}
+						viewBox="0 0 16 16"
+						fill="currentColor"
+						aria-hidden="true"
+					>
+						<path d="M4 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V5.414A2 2 0 0 0 13.414 4L10 .586A2 2 0 0 0 8.586 0H4zm4 1.5V4a1 1 0 0 0 1 1h2.5L8 1.5z" />
+					</svg>
+				</span>
+			)}
+			<a
+				href={node.href}
+				class={`flex min-w-0 flex-1 items-center justify-between gap-3 rounded-2xl px-3 py-2 text-sm transition-colors ${
+					isActive
+						? 'bg-gray-900 text-white shadow-sm'
+						: 'text-gray-600 hover:bg-white hover:text-gray-900'
+				}`}
+			>
+				<span class="truncate font-medium">{node.name}</span>
+				{isFolder && (
+					<span
+						class={`shrink-0 rounded-full px-2 py-0.5 text-[11px] ${
+							isActive ? 'bg-white/15 text-white' : 'bg-gray-100 text-gray-400'
+						}`}
+					>
+						{node.postCount}
+					</span>
+				)}
+			</a>
+		</div>
+	)}
+</li>

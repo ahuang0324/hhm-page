@@ -1,28 +1,25 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import FileTree from '../../components/FileTree.astro';
-import { buildFileTree } from '../../utils/buildFileTree';
+import BlogDirectory from '../../components/blog/BlogDirectory.astro';
+import {
+	buildBlogFolderTree,
+	sortPostsByDateDesc,
+	toBlogPostPreview,
+} from '../../utils/blog';
 
-const allPosts = await getCollection('blog');
-const entries = allPosts.map(p => ({
-	id: p.id,
-	data: { title: p.data.title },
-}));
-const tree = buildFileTree(entries);
+const allPosts = sortPostsByDateDesc(await getCollection('blog'));
+const folders = buildBlogFolderTree(allPosts);
+const posts = allPosts.slice(0, 8).map(toBlogPostPreview);
 ---
 
 <BaseLayout title="Blog" description="所有文章目录">
-	<div class="max-w-3xl mx-auto px-6 py-16">
-
-		<header class="mb-10">
-			<h1 class="text-3xl font-semibold text-gray-900 tracking-tight mb-2">Notes</h1>
-			<p class="text-sm text-gray-400">{allPosts.length} 篇文章</p>
-		</header>
-
-		<div class="border border-gray-200 rounded-lg bg-white px-4 py-4">
-			<FileTree tree={tree} currentSlug="" />
-		</div>
-
-	</div>
+	<BlogDirectory
+		eyebrow="Blog Home"
+		title="最新推荐文章"
+		description="博客仍然按文件夹组织，但展示切换成更适合阅读的内容流。先从最近更新的文章开始，再按左侧专题继续深入。"
+		posts={posts}
+		folders={folders}
+		totalPosts={allPosts.length}
+	/>
 </BaseLayout>

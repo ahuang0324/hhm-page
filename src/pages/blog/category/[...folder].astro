@@ -1,0 +1,49 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import BlogDirectory from '../../../components/blog/BlogDirectory.astro';
+import {
+	buildBlogFolderTree,
+	filterPostsByFolder,
+	findFolderByPath,
+	flattenBlogFolders,
+	sortPostsByDateDesc,
+	toBlogPostPreview,
+} from '../../../utils/blog';
+
+export async function getStaticPaths() {
+	const allPosts = sortPostsByDateDesc(await getCollection('blog'));
+	const folders = flattenBlogFolders(buildBlogFolderTree(allPosts));
+
+	return folders.map(folder => ({
+		params: { folder: folder.path },
+		props: { folderPath: folder.path },
+	}));
+}
+
+interface Props {
+	folderPath: string;
+}
+
+const { folderPath } = Astro.props;
+const allPosts = sortPostsByDateDesc(await getCollection('blog'));
+const folders = buildBlogFolderTree(allPosts);
+const currentFolder = findFolderByPath(folders, folderPath);
+const posts = filterPostsByFolder(allPosts, folderPath).map(toBlogPostPreview);
+
+if (!currentFolder) {
+	throw new Error(`Unknown blog folder: ${folderPath}`);
+}
+---
+
+<BaseLayout title={currentFolder.name} description={`${currentFolder.name} 相关博客文章`}>
+	<BlogDirectory
+		eyebrow="Topic"
+		title={currentFolder.name}
+		description={`当前专题共收录 ${currentFolder.postCount} 篇文章，包含这个目录及其下级目录内容。`}
+		posts={posts}
+		folders={folders}
+		currentFolder={folderPath}
+		totalPosts={allPosts.length}
+	/>
+</BaseLayout>

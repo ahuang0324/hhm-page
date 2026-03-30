@@ -1,0 +1,102 @@
+---
+import type { BlogPostPreview } from '../../utils/blog';
+
+interface Props {
+	post: BlogPostPreview;
+}
+
+const { post } = Astro.props;
+
+const palettes = [
+	{
+		bg: 'from-sky-100 via-white to-blue-50',
+		accent: 'bg-sky-600/10 text-sky-700 ring-sky-200',
+	},
+	{
+		bg: 'from-emerald-100 via-white to-teal-50',
+		accent: 'bg-emerald-600/10 text-emerald-700 ring-emerald-200',
+	},
+	{
+		bg: 'from-amber-100 via-white to-orange-50',
+		accent: 'bg-amber-600/10 text-amber-700 ring-amber-200',
+	},
+	{
+		bg: 'from-rose-100 via-white to-pink-50',
+		accent: 'bg-rose-600/10 text-rose-700 ring-rose-200',
+	},
+];
+
+const palette =
+	palettes[
+		post.slug.split('').reduce((sum, char) => sum + char.charCodeAt(0), 0) % palettes.length
+	];
+
+const categoryLabel = post.folderSegments.at(-1) ?? 'Home';
+const dateStr = post.date.toLocaleDateString('zh-CN', {
+	year: 'numeric',
+	month: 'short',
+	day: 'numeric',
+});
+---
+
+<a
+	href={`/blog/${post.slug}`}
+	class="group flex overflow-hidden rounded-[28px] border border-gray-200/80 bg-white shadow-[0_18px_45px_-30px_rgba(15,23,42,0.22)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_24px_55px_-34px_rgba(15,23,42,0.28)] max-sm:flex-col"
+>
+	{post.cover ? (
+		<div class="relative overflow-hidden bg-gray-100 sm:w-64 sm:shrink-0">
+			<img
+				src={post.cover}
+				alt={post.title}
+				class="h-full min-h-44 w-full object-cover"
+				loading="lazy"
+			/>
+			<div class="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent"></div>
+		</div>
+	) : (
+		<div class={`relative overflow-hidden bg-gradient-to-br ${palette.bg} sm:w-64 sm:shrink-0`}>
+			<div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.95),transparent_45%)]"></div>
+			<div class="relative flex min-h-44 flex-col justify-between p-5">
+				<span class={`inline-flex w-fit items-center rounded-full px-3 py-1 text-xs font-medium ring-1 ${palette.accent}`}>
+					{categoryLabel}
+				</span>
+				<div class="space-y-2">
+					<p class="text-xs font-medium uppercase tracking-[0.22em] text-gray-400">
+						{post.folderSegments.length > 0 ? post.folderSegments.join(' / ') : 'Recommended'}
+					</p>
+					<h3 class="text-2xl font-semibold leading-tight tracking-tight text-gray-900">
+						{post.title}
+					</h3>
+				</div>
+			</div>
+		</div>
+	)}
+
+	<div class="flex min-w-0 flex-1 flex-col p-5 sm:p-6">
+		<div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-gray-400">
+			<time>{dateStr}</time>
+			<span class="rounded-full bg-gray-100 px-2.5 py-1 text-xs text-gray-500">
+				{categoryLabel}
+			</span>
+			<span class="transition-colors group-hover:text-gray-600">阅读全文</span>
+		</div>
+
+		<h3 class="mt-4 text-2xl font-semibold leading-tight tracking-tight text-gray-900">
+			{post.title}
+		</h3>
+
+		<p class="mt-3 flex-1 text-sm leading-7 text-gray-600 sm:text-[15px]">
+			{post.description}
+		</p>
+
+		{post.tags.length > 0 && (
+			<div class="mt-5 flex flex-wrap gap-2">
+				{post.tags.slice(0, 3).map(tag => (
+					<span class="rounded-full bg-gray-100 px-2.5 py-1 text-xs text-gray-500">
+						{tag}
+					</span>
+				))}
+			</div>
+		)}
+	</div>
+</a>

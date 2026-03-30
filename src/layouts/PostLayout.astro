@@ -1,7 +1,9 @@
 ---
 import BaseLayout from './BaseLayout.astro';
 import TOC from '../components/TOC.astro';
-import { buildBreadcrumbs } from '../utils/buildFileTree';
+import BlogSidebar from '../components/blog/BlogSidebar.astro';
+import type { BlogNavFolderNode } from '../utils/blog';
+import { buildBreadcrumbs } from '../utils/blog';
 
 interface Heading {
 	depth: number;
@@ -14,11 +16,15 @@ interface Props {
 	description: string;
 	date: Date;
 	tags: string[];
+	cover?: string;
 	slug: string;
 	headings: Heading[];
+	folders: BlogNavFolderNode[];
+	currentFolder: string;
+	totalPosts: number;
 }
 
-const { title, description, date, tags, slug, headings } = Astro.props;
+const { title, description, date, tags, cover, slug, headings, folders, currentFolder, totalPosts } = Astro.props;
 const crumbs = buildBreadcrumbs(slug, title);
 
 const dateStr = date.toLocaleDateString('zh-CN', {
@@ -29,10 +35,10 @@ const dateStr = date.toLocaleDateString('zh-CN', {
 ---
 
 <BaseLayout title={title} description={description}>
-	<div class="max-w-3xl mx-auto px-6 py-10">
+	<div class="mx-auto max-w-[1400px] px-6 py-10 lg:py-12">
 
 		<!-- Breadcrumb -->
-		<nav class="flex flex-wrap items-center gap-1 text-sm text-gray-400 mb-8">
+		<nav class="mb-8 flex flex-wrap items-center gap-1 text-sm text-gray-400">
 			{crumbs.map((crumb, i) => (
 				<span class="flex items-center gap-1">
 					{i > 0 && <span class="text-gray-300">/</span>}
@@ -47,6 +53,20 @@ const dateStr = date.toLocaleDateString('zh-CN', {
 			))}
 		</nav>
 
+		<details class="mb-6 overflow-hidden rounded-2xl border border-gray-200 lg:hidden">
+			<summary class="cursor-pointer select-none bg-white px-4 py-3 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50">
+				专题导航
+			</summary>
+			<div class="border-t border-gray-200 bg-[#fafaf8] p-4">
+				<BlogSidebar
+					folders={folders}
+					currentFolder={currentFolder}
+					currentSlug={slug}
+					totalPosts={totalPosts}
+				/>
+			</div>
+		</details>
+
 		<!-- TOC: mobile (top, collapsible) -->
 		{headings.length > 0 && (
 			<details class="lg:hidden mb-8 border border-gray-200 rounded-lg overflow-hidden">
@@ -59,9 +79,17 @@ const dateStr = date.toLocaleDateString('zh-CN', {
 			</details>
 		)}
 
-		<div class="lg:grid lg:grid-cols-[1fr_200px] lg:gap-12 lg:items-start">
-			<!-- Main article -->
-			<article>
+		<div class="lg:grid lg:grid-cols-[240px_minmax(0,820px)_200px] lg:gap-8 xl:grid-cols-[250px_minmax(0,860px)_220px] xl:gap-10">
+			<div class="hidden lg:block">
+				<BlogSidebar
+					folders={folders}
+					currentFolder={currentFolder}
+					currentSlug={slug}
+					totalPosts={totalPosts}
+				/>
+			</div>
+
+			<article class="min-w-0">
 				<header class="mb-8">
 					<h1 class="text-3xl font-semibold text-gray-900 tracking-tight leading-tight mb-4">
 						{title}
@@ -80,12 +108,17 @@ const dateStr = date.toLocaleDateString('zh-CN', {
 					</div>
 				</header>
 
-				<div class="prose prose-gray max-w-none prose-sm sm:prose-base">
+				{cover && (
+					<div class="js-post-cover mb-8 overflow-hidden rounded-[28px] border border-gray-200/80 bg-gray-100 shadow-[0_18px_45px_-34px_rgba(15,23,42,0.24)]">
+						<img src={cover} alt={title} class="h-auto max-h-[70vh] w-full object-contain" />
+					</div>
+				)}
+
+				<div class="prose prose-gray max-w-none prose-sm sm:prose-base lg:prose-lg js-post-content" data-cover={cover ?? ''}>
 					<slot />
 				</div>
 			</article>
 
-			<!-- TOC: desktop (right sidebar, sticky) -->
 			{headings.length > 0 && (
 				<aside class="hidden lg:block">
 					<div class="sticky top-20">
@@ -97,3 +130,20 @@ const dateStr = date.toLocaleDateString('zh-CN', {
 		</div>
 	</div>
 </BaseLayout>
+
+<script>
+	const postContent = document.querySelector('.js-post-content');
+	const postCover = document.querySelector('.js-post-cover');
+	const coverSrc = postContent?.getAttribute('data-cover');
+
+	if (postContent && postCover && coverSrc) {
+		const duplicateImage = Array.from(postContent.querySelectorAll('img')).find(img => {
+			const src = img.getAttribute('src') ?? '';
+			return src === coverSrc;
+		});
+
+		if (duplicateImage) {
+			postCover.remove();
+		}
+	}
+</script>
