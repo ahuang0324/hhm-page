@@ -1,0 +1,21 @@
+---
+import type { TreeNode } from '../utils/buildFileTree';
+import FileTreeNode from './FileTreeNode.astro';
+
+interface Props {
+	tree: TreeNode[];
+	currentSlug?: string;
+}
+
+const { tree, currentSlug = '' } = Astro.props;
+---
+
+<nav aria-label="文章目录">
+	<ul class="space-y-0.5">
+		{tree.map(node => (
+			<li>
+				<FileTreeNode node={node} currentSlug={currentSlug} depth={0} />
+			</li>
+		))}
+	</ul>
+</nav>

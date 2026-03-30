@@ -1,0 +1,62 @@
+---
+interface Heading {
+	depth: number;
+	slug: string;
+	text: string;
+}
+
+interface Props {
+	headings: Heading[];
+}
+
+const { headings } = Astro.props;
+const filtered = headings.filter(h => h.depth >= 2 && h.depth <= 3);
+---
+
+{filtered.length > 0 && (
+	<nav>
+		<ul class="space-y-1">
+			{filtered.map(h => (
+				<li>
+					<a
+						href={`#${h.slug}`}
+						class={`block text-sm leading-snug transition-colors hover:text-blue-600 toc-link ${
+							h.depth === 2
+								? 'text-gray-500'
+								: 'text-gray-400 pl-3'
+						}`}
+					>
+						{h.text}
+					</a>
+				</li>
+			))}
+		</ul>
+	</nav>
+)}
+
+<script>
+const links = document.querySelectorAll('.toc-link');
+if (links.length > 0) {
+	const headingEls = Array.from(links).map(link => {
+		const id = (link as HTMLAnchorElement).href.split('#')[1];
+		return document.getElementById(id);
+	});
+
+	const observer = new IntersectionObserver(
+		entries => {
+			entries.forEach(entry => {
+				if (entry.isIntersecting) {
+					links.forEach(l => l.classList.remove('!text-blue-600', 'font-medium'));
+					const idx = headingEls.indexOf(entry.target as HTMLElement);
+					if (idx !== -1) {
+						links[idx].classList.add('!text-blue-600', 'font-medium');
+					}
+				}
+			});
+		},
+		{ rootMargin: '0px 0px -70% 0px' }
+	);
+
+	headingEls.forEach(el => { if (el) observer.observe(el); });
+}
+</script>

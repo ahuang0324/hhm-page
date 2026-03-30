@@ -1,5 +1,9 @@
-// Place any global data in this file.
-// You can import this data from anywhere in your site by using the `import` keyword.
+export const SITE_TITLE = 'Huanghm';
+export const SITE_DESCRIPTION = '个人主页 · 笔记 · 思考';
+export const SITE_AUTHOR = 'Huanghm';
 
-export const SITE_TITLE = 'Astro Blog';
-export const SITE_DESCRIPTION = 'Welcome to my website!';
+export const SOCIAL_LINKS = {
+	github: 'https://github.com/ahuang0324',
+	email: 'huanghm2122@mails.jlu.edu.cn',
+	// twitter: 'https://twitter.com/yourusername',
+};

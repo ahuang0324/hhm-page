@@ -1,20 +1,30 @@
 ---
 import { type CollectionEntry, getCollection, render } from 'astro:content';
-import BlogPost from '../../layouts/BlogPost.astro';
+import PostLayout from '../../layouts/PostLayout.astro';
 
 export async function getStaticPaths() {
 	const posts = await getCollection('blog');
 	return posts.map((post) => ({
-		params: { slug: post.id },
+		params: { slug: post.id.replace(/\.(md|mdx)$/, '') },
 		props: post,
 	}));
 }
+
 type Props = CollectionEntry<'blog'>;
 
 const post = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
+const slug = post.id.replace(/\.(md|mdx)$/, '');
+
 ---
 
-<BlogPost {...post.data}>
+<PostLayout
+	title={post.data.title}
+	description={post.data.description}
+	date={post.data.date}
+	tags={post.data.tags}
+	slug={slug}
+	headings={headings}
+>
 	<Content />
-</BlogPost>
+</PostLayout>

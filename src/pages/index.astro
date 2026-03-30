@@ -1,49 +1,179 @@
 ---
-import BaseHead from '../components/BaseHead.astro';
-import Footer from '../components/Footer.astro';
-import Header from '../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_TITLE, SITE_DESCRIPTION, SOCIAL_LINKS } from '../consts';
+
+const allPosts = await getCollection('blog');
+const recentPosts = allPosts
+	.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+	.slice(0, 5);
+
+const education = [
+	{
+		school: '吉林大学',
+		degree: '计算机科学与技术专业 · 本科',
+		period: '2022 – 2026',
+		note: '成绩：GPA 10%',
+	},
+	{
+		school: '吉林大学',
+		degree: '计算机科学与技术专业 · 硕士',
+		period: '2026 – 2029',
+		note: '推免硕士，主修方向：人工智能 | 大语言模型应用 | 联邦学习',
+	},
+];
+
+const skills = [
+	{ category: '编程语言', items: ['Python', 'C++', 'Vibe coding'] },
+	{ category: '领域', items: ['机器学习', 'LLM 应用', 'Agent'] },
+	{ category: '工具', items: ['VS Code', 'Git', 'ssh', 'Linux'] },
+];
+
+const interests = ['阅读', '写作', '健身', '喝茶', '打篮球'];
 ---
 
-<!doctype html>
-<html lang="en">
-	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-	</head>
-	<body>
-		<Header />
-		<main>
-			<h1>🧑‍🚀 Hello, Astronaut!</h1>
-			<p>
-				Welcome to the official <a href="https://astro.build/">Astro</a> blog starter template. This template
-				serves as a lightweight, minimally-styled starting point for anyone looking to build a personal
-				website, blog, or portfolio with Astro.
+<BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION}>
+	<div class="max-w-2xl mx-auto px-6 py-14">
+
+		<!-- Hero -->
+		<section class="mb-14">
+			<div class="flex items-start justify-between gap-6 mb-4">
+				<div>
+					<h1 class="text-3xl font-semibold text-gray-900 tracking-tight mb-4">
+						黄会敏
+					</h1>
+					<p class="text-lg text-gray-500 leading-relaxed">
+						深耕所长，广闻天下。
+					</p>
+				</div>
+				<div class="shrink-0">
+					<img
+						src="/page-title.png"
+						alt="黄会敏"
+						class="w-20 h-20 rounded-full object-cover border border-gray-200"
+						onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"
+					/>
+					<div
+						class="w-20 h-20 rounded-full bg-gray-100 border border-gray-200 items-center justify-center text-gray-400 text-xl font-medium hidden"
+						aria-hidden="true"
+					>
+						黄
+					</div>
+				</div>
+			</div>
+			<div class="flex flex-wrap items-center gap-5">
+				<a
+					href={SOCIAL_LINKS.github}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="text-sm text-gray-400 hover:text-gray-700 transition-colors"
+				>
+					{SOCIAL_LINKS.github.replace('https://', '')}
+				</a>
+				<a
+					href={SOCIAL_LINKS.email}
+					class="text-sm text-gray-400 hover:text-gray-700 transition-colors"
+				>
+					{SOCIAL_LINKS.email.replace('mailto:', '')}
+				</a>
+			</div>
+		</section>
+
+		<!-- Bio -->
+		<section class="mb-10">
+			<p class="text-gray-500 leading-relaxed text-sm">
+				Hi~，我是 hhm，很高兴认识你！
+				我喜欢阅读、学习新知识，也喜欢通过写作整理和分享自己的思考。
+				我一直希望能把理论和实践结合起来，用技术去解决真实世界里的问题。
+				所以我想把自己的学习过程记录下来，不只记录知识本身，也记录它的来龙去脉、来源与应用。
+				对我来说，最好的学习方式，就是在实践中理解理论，在具体场景中不断打磨实践。
 			</p>
-			<p>
-				This template comes with a few integrations already configured in your
-				<code>astro.config.mjs</code> file. You can customize your setup with
-				<a href="https://astro.build/integrations">Astro Integrations</a> to add tools like Tailwind,
-				React, or Vue to your project.
-			</p>
-			<p>Here are a few ideas on how to get started with the template:</p>
-			<ul>
-				<li>Edit this page in <code>src/pages/index.astro</code></li>
-				<li>Edit the site header items in <code>src/components/Header.astro</code></li>
-				<li>Add your name to the footer in <code>src/components/Footer.astro</code></li>
-				<li>Check out the included blog posts in <code>src/content/blog/</code></li>
-				<li>Customize the blog post page layout in <code>src/layouts/BlogPost.astro</code></li>
+		</section>
+
+		<!-- 教育经历 -->
+		<section class="mb-10">
+			<h2 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-5">Education</h2>
+			<ul class="space-y-4">
+				{education.map(item => (
+					<li class="flex gap-4">
+						<div class="mt-1.5 w-1.5 h-1.5 rounded-full bg-gray-300 shrink-0"></div>
+						<div>
+							<div class="flex flex-wrap items-baseline gap-2">
+								<span class="text-sm font-medium text-gray-800">{item.school}</span>
+								<span class="text-xs text-gray-400">{item.period}</span>
+							</div>
+							<p class="text-sm text-gray-500 mt-0.5">{item.degree}</p>
+							{item.note && <p class="text-xs text-gray-400 mt-0.5">{item.note}</p>}
+						</div>
+					</li>
+				))}
 			</ul>
-			<p>
-				Have fun! If you get stuck, remember to
-				<a href="https://docs.astro.build/">read the docs</a>
-				or <a href="https://astro.build/chat">join us on Discord</a> to ask questions.
-			</p>
-			<p>
-				Looking for a blog template with a bit more personality? Check out
-				<a href="https://github.com/Charca/astro-blog-template">astro-blog-template</a>
-				by <a href="https://twitter.com/Charca">Maxi Ferreira</a>.
-			</p>
-		</main>
-		<Footer />
-	</body>
-</html>
+		</section>
+
+		<!-- 技能 -->
+		<section class="mb-10">
+			<h2 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-5">Skills</h2>
+			<dl class="space-y-3">
+				{skills.map(s => (
+					<div class="flex gap-4">
+						<dt class="text-sm text-gray-400 w-20 shrink-0">{s.category}</dt>
+						<dd class="flex flex-wrap gap-2">
+							{s.items.map(item => (
+								<span class="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full border border-gray-200">
+									{item}
+								</span>
+							))}
+						</dd>
+					</div>
+				))}
+			</dl>
+		</section>
+
+		<!-- 爱好 -->
+		<section class="mb-10">
+			<h2 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-5">Interests</h2>
+			<div class="flex flex-wrap gap-2">
+				{interests.map(item => (
+					<span class="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full border border-gray-200">
+						{item}
+					</span>
+				))}
+			</div>
+		</section>
+
+		<!-- Recent Writing -->
+		{recentPosts.length > 0 && (
+			<section>
+				<h2 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-5">
+					Recent Writing
+				</h2>
+				<ul class="space-y-5">
+					{recentPosts.map(post => {
+						const dateStr = post.data.date.toLocaleDateString('zh-CN', {
+							year: 'numeric',
+							month: 'short',
+							day: 'numeric',
+						});
+						return (
+							<li class="flex items-baseline justify-between gap-4 group">
+								<a
+									href={`/blog/${post.id.replace(/\.(md|mdx)$/, '')}`}
+									class="text-gray-700 hover:text-blue-600 transition-colors text-sm leading-snug"
+								>
+									{post.data.title}
+								</a>
+								<time class="text-xs text-gray-400 shrink-0">{dateStr}</time>
+							</li>
+						);
+					})}
+				</ul>
+				<div class="mt-6">
+					<a href="/blog" class="text-sm text-blue-600 hover:text-blue-700 transition-colors">
+						所有文章 →
+					</a>
+				</div>
+			</section>
+		)}
+
+	</div>
+</BaseLayout>
